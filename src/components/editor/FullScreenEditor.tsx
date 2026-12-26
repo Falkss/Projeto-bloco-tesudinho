@@ -26,6 +26,7 @@ import type {
 } from '../../types/note';
 import { FigmaCanvasLayer } from './FigmaCanvasLayer';
 import { WordToolbar } from './WordToolbar';
+import { EditorExtras, handleEditorKey, sanitize } from './EditorExtras';
 
 interface FullScreenEditorProps {
   note: NoteNode;
@@ -122,8 +123,14 @@ export const FullScreenEditor: React.FC<FullScreenEditorProps> = ({
     if (!editorRef.current) return;
     const html = editorRef.current.innerHTML;
     const plain = editorRef.current.innerText || '';
+    // [[Nome da nota]]: conecta assim que o "]]" é digitado
+    const s = window.getSelection();
+    const before = s?.anchorNode?.textContent?.slice(0, s.anchorOffset) ?? '';
+    const name = before.match(/\[\[([^\[\]]+)\]\]$/)?.[1].replace(/\s+/g, ' ').trim().toLowerCase();
+    const target = name ? allNotes.find((n) => n.id !== note.id && n.title.trim().toLowerCase() === name) : undefined;
     onUpdate({
       ...note,
+      links: target && !note.links.includes(target.id) ? [...note.links, target.id] : note.links,
       htmlContent: html,
       content: plain,
       updatedAt: new Date().toISOString(),
@@ -551,7 +558,9 @@ export const FullScreenEditor: React.FC<FullScreenEditorProps> = ({
           justifyContent: 'center',
           padding: '10px 24px',
           borderBottom: '1px solid var(--divider)',
-          zIndex: 25,
+          gap: 8,
+          position: 'relative',
+          zIndex: 40,
         }}
       >
         <WordToolbar
@@ -559,6 +568,7 @@ export const FullScreenEditor: React.FC<FullScreenEditorProps> = ({
           onInsertChecklist={handleInsertChecklist}
           onInsertTable={handleInsertTable}
         />
+        <EditorExtras editorRef={editorRef} title={note.title} onChange={syncFromEditor} />
       </div>
 
       {/* Full-Screen Document + Figma Canvas Workspace */}
@@ -597,9 +607,19 @@ export const FullScreenEditor: React.FC<FullScreenEditorProps> = ({
             suppressContentEditableWarning
             className="word-editor-surface"
             onInput={syncFromEditor}
+            onKeyDown={(e) => handleEditorKey(e, syncFromEditor)}
+            onPaste={(e) => {
+              const html = e.clipboardData.getData('text/html');
+              if (!html) return;
+              e.preventDefault();
+              document.execCommand('insertHTML', false, sanitize(html));
+              syncFromEditor();
+            }}
             onClick={(e) => {
               // innerHTML não guarda o estado do checkbox: grava como atributo
               const el = e.target as HTMLInputElement;
+              const link = (e.target as HTMLElement).closest('a');
+              if (link && (e.ctrlKey || e.metaKey)) window.open(link.href, '_blank', 'noopener');
               if (el.type === 'checkbox') {
                 el.toggleAttribute('checked', el.checked);
                 syncFromEditor();

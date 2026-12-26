@@ -10,6 +10,7 @@ import { FullScreenEditor } from './components/editor/FullScreenEditor';
 import { SidebarRail } from './components/SidebarRail';
 import { SpotlightModal } from './components/SpotlightModal';
 import { CONSTELLATION_LIST } from './data/seedNotes';
+import { MapTools, type TrashEntry } from './components/MapTools';
 import { noteStorage } from './services/storage';
 import type { ConstellationId, NoteNode } from './types/note';
 
@@ -54,22 +55,27 @@ export function App() {
 
   const [saveFailed, setSaveFailed] = useState(false);
 
+  const [trash, setTrash] = useState<TrashEntry[]>(() => {
+    try {
+      return JSON.parse(localStorage.getItem('bloco_de_notas_trash') ?? '[]');
+    } catch {
+      return [];
+    }
+  });
+  const [trashFailed, setTrashFailed] = useState(false);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('bloco_de_notas_trash', JSON.stringify(trash));
+      setTrashFailed(false);
+    } catch {
+      setTrashFailed(true);
+    }
+  }, [trash]);
+
   useEffect(() => {
     setSaveFailed(!noteStorage.saveAll(notes));
   }, [notes]);
-
-  // Carrega notas do Supabase ao iniciar (se configurado)
-  useEffect(() => {
-    let active = true;
-    noteStorage.fetchFromSupabase().then((remoteNotes) => {
-      if (active && remoteNotes) {
-        setNotes(remoteNotes);
-      }
-    });
-    return () => {
-      active = false;
-    };
-  }, []);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -130,14 +136,10 @@ export function App() {
 
       // Só conecta se a nota de destino existir
       const parentId = selectedId ?? 'index';
-      setNotes((prev) => {
-        const finalNote = {
-          ...newNote,
-          links: prev.some((n) => n.id === parentId) ? [parentId] : [],
-        };
-        void noteStorage.upsertToSupabase(finalNote);
-        return [...prev, finalNote];
-      });
+      setNotes((prev) => [
+        ...prev,
+        { ...newNote, links: prev.some((n) => n.id === parentId) ? [parentId] : [] },
+      ]);
       setSelectedId(id);
     },
     [activeFilter, selectedId]
@@ -145,10 +147,14 @@ export function App() {
 
   const handleUpdateNote = useCallback((updated: NoteNode) => {
     setNotes((prev) => prev.map((n) => (n.id === updated.id ? updated : n)));
-    void noteStorage.upsertToSupabase(updated);
   }, []);
 
   const handleDeleteNote = useCallback((id: string) => {
+    const note = notes.find((n) => n.id === id);
+    if (note) {
+      const incoming = notes.filter((n) => n.links.includes(id)).map((n) => n.id);
+      setTrash((t) => [{ note, incoming }, ...t.filter((x) => x.note.id !== id)]);
+    }
     setNotes((prev) =>
       prev
         .filter((n) => n.id !== id)
@@ -158,8 +164,25 @@ export function App() {
         }))
     );
     setSelectedId((current) => (current === id ? null : current));
-    void noteStorage.deleteFromSupabase(id);
-  }, []);
+  }, [notes]);
+
+  const restoreNote = ({ note, incoming }: TrashEntry) => {
+    setNotes((prev) => [
+      ...prev.map((n) => (incoming.includes(n.id) ? { ...n, links: [...n.links, note.id] } : n)),
+      note,
+    ]);
+    setTrash((t) => t.filter((x) => x.note.id !== note.id));
+  };
+
+  const importNote = (title: string, content: string) => {
+    const now = new Date().toISOString();
+    const id = `note-${Date.now().toString(36)}`;
+    setNotes((prev) => [
+      ...prev,
+      { id, title, content, constellation: 'vega', tags: [], links: [], createdAt: now, updatedAt: now },
+    ]);
+    setSelectedId(id);
+  };
 
   const handleToggleLink = useCallback((sourceId: string, targetId: string) => {
     setNotes((prev) => {
@@ -191,14 +214,7 @@ export function App() {
   }, []);
 
   const handleUpdatePosition = useCallback((id: string, x: number, y: number) => {
-    setNotes((prev) =>
-      prev.map((n) => {
-        if (n.id !== id) return n;
-        const updated = { ...n, x, y };
-        void noteStorage.upsertToSupabase(updated);
-        return updated;
-      })
-    );
+    setNotes((prev) => prev.map((n) => (n.id === id ? { ...n, x, y } : n)));
   }, []);
 
   return (
@@ -212,7 +228,7 @@ export function App() {
         overflow: 'hidden',
       }}
     >
-      {saveFailed && (
+      {(saveFailed || trashFailed) && (
         <div
           role="alert"
           style={{
@@ -381,6 +397,8 @@ export function App() {
                 </button>
               </div>
             </header>
+
+            <MapTools trash={trash} onRestore={restoreNote} onEmpty={() => setTrash([])} onImport={importNote} />
 
             {/* Bottom-left Simple Status Pill */}
             <div
