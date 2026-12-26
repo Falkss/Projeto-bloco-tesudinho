@@ -26,9 +26,21 @@ interface WordToolbarProps {
 }
 
 const FONT_OPTIONS = [
-  { label: 'Padrão (Sans)', value: '-apple-system, BlinkMacSystemFont, Inter, sans-serif' },
-  { label: 'Editorial (Serif)', value: 'Georgia, Cambria, Times New Roman, serif' },
-  { label: 'Código (Mono)', value: 'JetBrains Mono, SF Mono, monospace' },
+  { label: 'Padrão (Inter)', value: 'Inter, -apple-system, BlinkMacSystemFont, sans-serif' },
+  { label: 'Roboto', value: 'Roboto, sans-serif' },
+  { label: 'Open Sans', value: '"Open Sans", sans-serif' },
+  { label: 'Poppins', value: 'Poppins, sans-serif' },
+  { label: 'Montserrat', value: 'Montserrat, sans-serif' },
+  { label: 'Lato', value: 'Lato, sans-serif' },
+  { label: 'Nunito', value: 'Nunito, sans-serif' },
+  { label: 'Plus Jakarta Sans', value: '"Plus Jakarta Sans", sans-serif' },
+  { label: 'DM Sans', value: '"DM Sans", sans-serif' },
+  { label: 'Merriweather (Serif)', value: 'Merriweather, Georgia, serif' },
+  { label: 'Playfair Display', value: '"Playfair Display", Georgia, serif' },
+  { label: 'Lora (Serif)', value: 'Lora, Georgia, serif' },
+  { label: 'JetBrains Mono', value: '"JetBrains Mono", monospace' },
+  { label: 'Fira Code', value: '"Fira Code", monospace' },
+  { label: 'Source Code Pro', value: '"Source Code Pro", monospace' },
 ];
 
 const BLOCK_OPTIONS = [
