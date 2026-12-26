@@ -14,11 +14,12 @@ export function AuthGate({ children }: { children: ReactNode }) {
   const [signup, setSignup] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [offline, setOffline] = useState(false);
+  const [offline] = useState(false);
 
   const enter = async (user: User, isNew: boolean) => {
     try {
-      await noteStorage.open(user.id, isNew);
+      await noteStorage.fetchFromSupabase();
+      if (isNew) noteStorage.resetToSeed();
       setUserId(user.id);
     } catch {
       setError('Não consegui carregar suas notas. Verifique a conexão e tente de novo.');
@@ -46,6 +47,10 @@ export function AuthGate({ children }: { children: ReactNode }) {
     setError('');
     if (!/^[a-z0-9_.-]{3,24}$/i.test(name.trim())) return setError('Usuário: 3 a 24 letras, números, ponto, traço ou _.');
     if (password.length < 6) return setError('A senha precisa de pelo menos 6 caracteres.');
+    if (!supabase) {
+      setError('Supabase não configurado.');
+      return;
+    }
     setBusy(true);
     const credentials = { email: toEmail(name), password };
     const { data, error: authError } = signup
