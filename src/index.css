@@ -323,3 +323,31 @@ textarea,
 .apple-icon-btn:active {
   transform: scale(0.94);
 }
+
+/* Mobile responsiveness */
+@media (max-width: 768px) {
+  .word-editor-surface {
+    font-size: 15px;
+    line-height: 1.65;
+  }
+
+  .word-editor-surface h1 {
+    font-size: 24px;
+  }
+
+  .word-editor-surface h2 {
+    font-size: 19px;
+  }
+
+  .apple-pill-btn {
+    height: 30px;
+    padding: 0 10px;
+    font-size: 12px;
+  }
+
+  .apple-primary-btn {
+    height: 34px;
+    padding: 0 12px;
+    font-size: 12.5px;
+  }
+}
