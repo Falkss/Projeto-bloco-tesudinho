@@ -4,14 +4,11 @@ import type { User } from '@supabase/supabase-js';
 import { noteStorage } from '../services/storage';
 import { supabase } from '../services/supabase';
 
-// O Supabase exige e-mail: o nome de usuário vira um e-mail interno
-const toEmail = (name: string) =>
-  `${name.trim().toLowerCase().replace(/[^a-z0-9._-]/g, '')}@gmail.com`;
-
 export function AuthGate({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
   const [userId, setUserId] = useState<string | null>(null);
   const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPass, setShowPass] = useState(false);
   const [signup, setSignup] = useState(false);
@@ -48,18 +45,30 @@ export function AuthGate({ children }: { children: ReactNode }) {
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     setError('');
-    if (!/^[a-z0-9_.-]{3,24}$/i.test(name.trim())) return setError('Usuário: 3 a 24 letras, números, ponto, traço ou _.');
+    if (signup && name.trim().length < 2) return setError('Digite um nome de usuário.');
+    if (!email.trim().includes('@')) return setError('Digite um e-mail válido.');
     if (password.length < 6) return setError('A senha precisa de pelo menos 6 caracteres.');
     if (!supabase) {
       setError('Supabase não configurado.');
       return;
     }
     setBusy(true);
-    const credentials = { email: toEmail(name), password };
     const { data, error: authError } = signup
-      ? await supabase.auth.signUp(credentials)
-      : await supabase.auth.signInWithPassword(credentials);
-    if (authError) setError(signup ? `Não foi possível criar a conta: ${authError.message}` : 'Usuário ou senha incorretos, ou sem conexão.');
+      ? await supabase.auth.signUp({
+          email: email.trim().toLowerCase(),
+          password,
+          options: {
+            data: {
+              username: name.trim(),
+              display_name: name.trim(),
+            },
+          },
+        })
+      : await supabase.auth.signInWithPassword({
+          email: email.trim().toLowerCase(),
+          password,
+        });
+    if (authError) setError(signup ? `Não foi possível criar a conta: ${authError.message}` : 'E-mail ou senha incorretos, ou sem conexão.');
     else if (!data.session) setError('Desative "Confirm email" no painel do Supabase.');
     else await enter(data.session.user, signup);
     setBusy(false);
@@ -94,7 +103,10 @@ export function AuthGate({ children }: { children: ReactNode }) {
             {signup ? 'Crie sua conta para salvar suas notas' : 'Entre para acessar suas notas'}
           </p>
         </div>
-        <input style={input} placeholder="Nome de usuário" autoComplete="username" autoFocus required minLength={2} value={name} onChange={(e) => setName(e.target.value)} />
+        {signup && (
+          <input style={input} placeholder="Nome de usuário" autoComplete="username" autoFocus required minLength={2} value={name} onChange={(e) => setName(e.target.value)} />
+        )}
+        <input style={input} placeholder="E-mail" type="email" autoComplete="email" autoFocus={!signup} required value={email} onChange={(e) => setEmail(e.target.value)} />
         <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
           <input
             style={{ ...input, width: '100%', paddingRight: 38 }}
