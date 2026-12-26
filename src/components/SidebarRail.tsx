@@ -1,12 +1,14 @@
 import React from 'react';
 import {
   FileText,
+  LogOut,
   Moon,
   Orbit,
   PanelLeftClose,
   PanelLeftOpen,
   PenSquare,
   Search,
+  Settings,
   Sun,
 } from 'lucide-react';
 import { CONSTELLATIONS } from '../data/seedNotes';
@@ -21,6 +23,8 @@ interface SidebarRailProps {
   onSelectNote: (id: string | null) => void;
   onCreateNote: () => void;
   onOpenSearch: () => void;
+  onOpenSettings: () => void;
+  onSignOut: () => void;
   onToggleTheme: () => void;
 }
 
@@ -41,6 +45,8 @@ export const SidebarRail: React.FC<SidebarRailProps> = ({
   onSelectNote,
   onCreateNote,
   onOpenSearch,
+  onOpenSettings,
+  onSignOut,
   onToggleTheme,
 }) => {
   const getDotColor = (cId: ConstellationId) =>
@@ -334,7 +340,7 @@ export const SidebarRail: React.FC<SidebarRailProps> = ({
         )}
       </div>
 
-      {/* Bottom Controls: Theme Toggle */}
+      {/* Bottom Controls: Theme, Settings, Sign Out */}
       <div
         style={{
           display: 'flex',
@@ -345,6 +351,35 @@ export const SidebarRail: React.FC<SidebarRailProps> = ({
           borderTop: '1px solid var(--divider)',
         }}
       >
+        <button
+          type="button"
+          onClick={onOpenSettings}
+          title="Configurações"
+          className={expanded ? '' : 'apple-icon-btn'}
+          style={
+            expanded
+              ? {
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 10,
+                  height: 34,
+                  padding: '0 12px',
+                  borderRadius: 10,
+                  border: 'none',
+                  background: 'transparent',
+                  color: 'var(--text-secondary)',
+                  fontFamily: 'var(--font-sans)',
+                  fontSize: 13,
+                  cursor: 'pointer',
+                  textAlign: 'left',
+                }
+              : { width: 36, height: 36 }
+          }
+        >
+          <Settings size={15} />
+          {expanded && <span>Configurações</span>}
+        </button>
+
         <button
           type="button"
           onClick={onToggleTheme}
@@ -374,6 +409,35 @@ export const SidebarRail: React.FC<SidebarRailProps> = ({
           {expanded && (
             <span>{theme === 'dark' ? 'Modo claro' : 'Modo escuro'}</span>
           )}
+        </button>
+
+        <button
+          type="button"
+          onClick={onSignOut}
+          title="Sair da conta"
+          className={expanded ? '' : 'apple-icon-btn'}
+          style={
+            expanded
+              ? {
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 10,
+                  height: 34,
+                  padding: '0 12px',
+                  borderRadius: 10,
+                  border: 'none',
+                  background: 'transparent',
+                  color: '#EF4444',
+                  fontFamily: 'var(--font-sans)',
+                  fontSize: 13,
+                  cursor: 'pointer',
+                  textAlign: 'left',
+                }
+              : { width: 36, height: 36, color: '#EF4444' }
+          }
+        >
+          <LogOut size={15} />
+          {expanded && <span>Sair da conta</span>}
         </button>
 
         {expanded && (
