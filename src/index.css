@@ -1,0 +1,294 @@
+:root,
+[data-theme='dark'] {
+  color-scheme: dark;
+  --shell-bg: #09090b;
+  --surface-bg: #111114;
+  --surface-elevated: #18181c;
+  --surface-subtle: rgba(255, 255, 255, 0.04);
+  --glass-bg: rgba(20, 20, 24, 0.78);
+  --glass-bg-elevated: rgba(26, 26, 30, 0.9);
+  --glass-sub: rgba(255, 255, 255, 0.04);
+  --glass-border: rgba(255, 255, 255, 0.09);
+  --glass-border-strong: rgba(255, 255, 255, 0.16);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  --glass-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  --glass-shadow-elevated: 0 24px 60px rgba(0, 0, 0, 0.65);
+  --text-primary: #f4f4f5;
+  --text-secondary: #a1a1aa;
+  --text-tertiary: #63636e;
+  --hover-bg: rgba(255, 255, 255, 0.07);
+  --active-bg: rgba(255, 255, 255, 0.12);
+  --tag-bg: rgba(255, 255, 255, 0.06);
+  --divider: rgba(255, 255, 255, 0.08);
+  --overlay-scrim: rgba(0, 0, 0, 0.6);
+  --primary-btn-bg: #ffffff;
+  --primary-btn-text: #09090b;
+  --accent-blue: #3b82f6;
+  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text',
+    'Inter', system-ui, sans-serif;
+  --font-mono: 'SF Mono', 'JetBrains Mono', ui-monospace, monospace;
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+  --shell-bg: #ececef;
+  --surface-bg: #ffffff;
+  --surface-elevated: #f8f8fa;
+  --surface-subtle: rgba(0, 0, 0, 0.03);
+  --glass-bg: rgba(255, 255, 255, 0.85);
+  --glass-bg-elevated: rgba(255, 255, 255, 0.95);
+  --glass-sub: rgba(0, 0, 0, 0.035);
+  --glass-border: rgba(0, 0, 0, 0.09);
+  --glass-border-strong: rgba(0, 0, 0, 0.15);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --glass-shadow: 0 10px 28px rgba(0, 0, 0, 0.06);
+  --glass-shadow-elevated: 0 22px 54px rgba(0, 0, 0, 0.12);
+  --text-primary: #111113;
+  --text-secondary: #52525b;
+  --text-tertiary: #8e8e98;
+  --hover-bg: rgba(0, 0, 0, 0.05);
+  --active-bg: rgba(0, 0, 0, 0.08);
+  --tag-bg: rgba(0, 0, 0, 0.05);
+  --divider: rgba(0, 0, 0, 0.08);
+  --overlay-scrim: rgba(0, 0, 0, 0.25);
+  --primary-btn-bg: #111113;
+  --primary-btn-text: #ffffff;
+  --accent-blue: #0071e3;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--shell-bg);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  user-select: none;
+}
+
+/* Permite selecionar e digitar nos campos (necessário em WebKit) */
+input,
+textarea,
+[contenteditable]:not([contenteditable='false']),
+.word-editor-surface {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.apple-surface {
+  background: var(--surface-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+}
+
+.apple-glass {
+  background: var(--glass-bg);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow), var(--glass-highlight);
+}
+
+.apple-glass-elevated {
+  background: var(--glass-bg-elevated);
+  backdrop-filter: blur(32px) saturate(170%);
+  -webkit-backdrop-filter: blur(32px) saturate(170%);
+  border: 1px solid var(--glass-border-strong);
+  box-shadow: var(--glass-shadow-elevated), var(--glass-highlight);
+}
+
+.apple-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 32px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: all 0.18s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.apple-pill-btn:hover {
+  color: var(--text-primary);
+  background: var(--hover-bg);
+}
+
+.apple-pill-btn.active {
+  color: var(--text-primary);
+  background: var(--active-bg);
+  border-color: var(--glass-border);
+}
+
+.apple-primary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: none;
+  background: var(--primary-btn-bg);
+  color: var(--primary-btn-text);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: transform 0.18s ease, opacity 0.18s ease;
+}
+
+.apple-primary-btn:hover {
+  opacity: 0.9;
+  transform: translateY(-0.5px);
+}
+
+.apple-primary-btn:active {
+  transform: scale(0.97);
+}
+
+.apple-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all 0.18s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.apple-icon-btn:hover {
+  color: var(--text-primary);
+  background: var(--hover-bg);
+}
+
+.apple-icon-btn.active {
+  color: var(--text-primary);
+  background: var(--active-bg);
+  border-color: var(--glass-border);
+}
+
+.sleek-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.sleek-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.sleek-scroll::-webkit-scrollbar-thumb {
+  background: var(--glass-border-strong);
+  border-radius: 999px;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Word-grade Rich Text Editor typography */
+.word-editor-surface {
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 15.5px;
+  line-height: 1.75;
+}
+
+.word-editor-surface h1 {
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.25;
+  margin: 0 0 14px;
+}
+
+.word-editor-surface h2 {
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.35;
+  margin: 22px 0 10px;
+}
+
+.word-editor-surface h3 {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  margin: 18px 0 8px;
+}
+
+.word-editor-surface p {
+  margin-bottom: 10px;
+}
+
+.word-editor-surface ul,
+.word-editor-surface ol {
+  padding-left: 24px;
+  margin: 8px 0 14px;
+}
+
+.word-editor-surface li {
+  margin-bottom: 4px;
+}
+
+.word-editor-surface blockquote {
+  border-left: 2px solid var(--text-secondary);
+  padding: 6px 16px;
+  margin: 12px 0;
+  color: var(--text-secondary);
+  background: var(--surface-subtle);
+  border-radius: 0 10px 10px 0;
+}
+
+.word-editor-surface hr {
+  border: none;
+  border-top: 1px solid var(--divider);
+  margin: 20px 0;
+}
+
+@keyframes modalPopIn {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-modal-in {
+  animation: modalPopIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
