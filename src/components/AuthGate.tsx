@@ -86,11 +86,16 @@ export function AuthGate({ children }: { children: ReactNode }) {
   return (
     <div style={{ height: '100vh', display: 'grid', placeItems: 'center' }}>
       <form onSubmit={submit} className="apple-glass-elevated animate-modal-in" style={{ width: 'min(340px, calc(100vw - 32px))', padding: 28, borderRadius: 22, display: 'flex', flexDirection: 'column', gap: 12 }}>
-        <h1 style={{ fontSize: 20, letterSpacing: '-0.02em' }}>Bloco de Notas</h1>
-        <input style={input} placeholder="Nome de usuário" autoComplete="username" autoFocus value={name} onChange={(e) => setName(e.target.value)} />
-        <input style={input} placeholder="Senha" type="password" autoComplete={signup ? 'new-password' : 'current-password'} value={password} onChange={(e) => setPassword(e.target.value)} />
+        <div>
+          <h1 style={{ fontSize: 20, letterSpacing: '-0.02em' }}>Bloco de Notas</h1>
+          <p style={{ fontSize: 12.5, color: 'var(--text-secondary)', marginTop: 4 }}>
+            {signup ? 'Crie sua conta para salvar suas notas' : 'Entre para acessar suas notas'}
+          </p>
+        </div>
+        <input style={input} placeholder="Nome de usuário" autoComplete="username" autoFocus required minLength={2} value={name} onChange={(e) => setName(e.target.value)} />
+        <input style={input} placeholder="Senha (mín. 6 caracteres)" type="password" autoComplete={signup ? 'new-password' : 'current-password'} required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} />
         {error && <span role="alert" style={{ fontSize: 12.5, color: '#EF4444' }}>{error}</span>}
-        <button type="submit" className="apple-primary-btn" style={{ height: 40 }} disabled={busy}>
+        <button type="submit" className="apple-primary-btn" style={{ height: 40, opacity: busy ? 0.65 : 1 }} disabled={busy}>
           {busy ? 'Aguarde…' : signup ? 'Criar conta' : 'Entrar'}
         </button>
         <button type="button" className="apple-pill-btn" onClick={() => { setSignup(!signup); setError(''); }}>
