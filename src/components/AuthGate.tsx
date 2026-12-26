@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { Eye, EyeOff } from 'lucide-react';
 import type { User } from '@supabase/supabase-js';
 import { noteStorage } from '../services/storage';
 import { supabase } from '../services/supabase';
@@ -12,6 +13,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
   const [userId, setUserId] = useState<string | null>(null);
   const [name, setName] = useState('');
   const [password, setPassword] = useState('');
+  const [showPass, setShowPass] = useState(false);
   const [signup, setSignup] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -93,7 +95,35 @@ export function AuthGate({ children }: { children: ReactNode }) {
           </p>
         </div>
         <input style={input} placeholder="Nome de usuário" autoComplete="username" autoFocus required minLength={2} value={name} onChange={(e) => setName(e.target.value)} />
-        <input style={input} placeholder="Senha (mín. 6 caracteres)" type="password" autoComplete={signup ? 'new-password' : 'current-password'} required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} />
+        <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
+          <input
+            style={{ ...input, width: '100%', paddingRight: 38 }}
+            placeholder="Senha (mín. 6 caracteres)"
+            type={showPass ? 'text' : 'password'}
+            autoComplete={signup ? 'new-password' : 'current-password'}
+            required
+            minLength={6}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+          <button
+            type="button"
+            onClick={() => setShowPass((v) => !v)}
+            title={showPass ? 'Ocultar senha' : 'Mostrar senha'}
+            style={{
+              position: 'absolute',
+              right: 8,
+              background: 'none',
+              border: 'none',
+              color: 'var(--text-secondary)',
+              cursor: 'pointer',
+              display: 'flex',
+              padding: 4,
+            }}
+          >
+            {showPass ? <EyeOff size={16} /> : <Eye size={16} />}
+          </button>
+        </div>
         {error && <span role="alert" style={{ fontSize: 12.5, color: '#EF4444' }}>{error}</span>}
         <button type="submit" className="apple-primary-btn" style={{ height: 40, opacity: busy ? 0.65 : 1 }} disabled={busy}>
           {busy ? 'Aguarde…' : signup ? 'Criar conta' : 'Entrar'}
