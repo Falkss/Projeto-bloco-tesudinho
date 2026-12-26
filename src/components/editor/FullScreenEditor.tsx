@@ -179,6 +179,7 @@ export const FullScreenEditor: React.FC<FullScreenEditorProps> = ({
       circle: { w: 140, h: 140, color: '#DDD6FE', text: 'Ideia' },
       textbox: { w: 220, h: 70, color: 'transparent', text: 'Caixa de texto' },
       image: { w: 280, h: 200, color: 'transparent' },
+      pdf: { w: 420, h: 520, color: 'transparent', text: 'Documento PDF' },
     };
     const cfg = defaults[type];
     const offset = (existing.length % 5) * 28;
@@ -206,10 +207,11 @@ export const FullScreenEditor: React.FC<FullScreenEditorProps> = ({
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
     const reader = new FileReader();
     reader.onload = () => {
       if (typeof reader.result === 'string') {
-        addCanvasItem('image', reader.result);
+        addCanvasItem(isPdf ? 'pdf' : 'image', reader.result);
       }
     };
     reader.readAsDataURL(file);
@@ -796,16 +798,16 @@ export const FullScreenEditor: React.FC<FullScreenEditorProps> = ({
             className="apple-pill-btn"
             style={{ height: 34, padding: '0 11px' }}
             onClick={() => fileInputRef.current?.click()}
-            title="Inserir Imagem"
+            title="Inserir Imagem ou PDF"
           >
             <ImageIcon size={14} style={{ color: '#10B981' }} />
-            Imagem
+            Mídia / PDF
           </button>
 
           <input
             ref={fileInputRef}
             type="file"
-            accept="image/*"
+            accept="image/*,application/pdf,.pdf"
             onChange={handleImageUpload}
             style={{ display: 'none' }}
           />

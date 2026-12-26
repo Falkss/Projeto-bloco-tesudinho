@@ -13,7 +13,7 @@ export interface ConstellationMeta {
   glow: string;
 }
 
-export type CanvasItemType = 'sticky' | 'rect' | 'circle' | 'textbox' | 'image';
+export type CanvasItemType = 'sticky' | 'rect' | 'circle' | 'textbox' | 'image' | 'pdf';
 
 export interface CanvasItem {
   id: string;

@@ -192,7 +192,7 @@ export const FigmaCanvasLayer: React.FC<FigmaCanvasLayerProps> = ({
             onPointerDown={(e) => handlePointerDownItem(e, item)}
             onDoubleClick={(e) => {
               e.stopPropagation();
-              if (item.type !== 'image') {
+              if (item.type !== 'image' && item.type !== 'pdf') {
                 setEditingId(item.id);
               }
             }}
@@ -208,7 +208,7 @@ export const FigmaCanvasLayer: React.FC<FigmaCanvasLayerProps> = ({
               cursor: isEditing ? 'text' : 'move',
               borderRadius: isCircle ? '50%' : isSticky ? 14 : 12,
               background:
-                item.type === 'image'
+                item.type === 'image' || item.type === 'pdf'
                   ? 'transparent'
                   : isTextbox
                     ? 'transparent'
@@ -219,7 +219,7 @@ export const FigmaCanvasLayer: React.FC<FigmaCanvasLayerProps> = ({
                   : '1px dashed var(--glass-border-strong)'
                 : isSticky
                   ? '1px solid rgba(15, 23, 42, 0.1)'
-                  : item.type === 'image'
+                  : item.type === 'image' || item.type === 'pdf'
                     ? 'none'
                     : '1px solid rgba(15, 23, 42, 0.14)',
               boxShadow: isSticky
@@ -230,7 +230,7 @@ export const FigmaCanvasLayer: React.FC<FigmaCanvasLayerProps> = ({
               display: 'flex',
               alignItems: isCircle ? 'center' : 'stretch',
               justifyContent: isCircle ? 'center' : 'stretch',
-              padding: item.type === 'image' ? 0 : isSticky ? 14 : 12,
+              padding: item.type === 'image' || item.type === 'pdf' ? 0 : isSticky ? 14 : 12,
               outline: isSelected ? '2px solid #0A84FF' : 'none',
               outlineOffset: 1,
             }}
@@ -255,7 +255,7 @@ export const FigmaCanvasLayer: React.FC<FigmaCanvasLayerProps> = ({
                   zIndex: 50,
                 }}
               >
-                {item.type !== 'image' && (
+                {item.type !== 'image' && item.type !== 'pdf' && (
                   <>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
                       {ITEM_COLORS.map((c) => (
@@ -329,7 +329,46 @@ export const FigmaCanvasLayer: React.FC<FigmaCanvasLayerProps> = ({
             )}
 
             {/* Item Content */}
-            {item.type === 'image' && item.src ? (
+            {item.type === 'pdf' && item.src ? (
+              <div
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  borderRadius: 12,
+                  overflow: 'hidden',
+                  border: '1px solid var(--glass-border)',
+                  background: '#1e1e24',
+                  display: 'flex',
+                  flexDirection: 'column',
+                }}
+              >
+                <div
+                  style={{
+                    padding: '6px 10px',
+                    fontSize: 11.5,
+                    fontWeight: 500,
+                    color: '#f4f4f5',
+                    background: 'rgba(0,0,0,0.45)',
+                    borderBottom: '1px solid rgba(255,255,255,0.08)',
+                    whiteSpace: 'nowrap',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                  }}
+                >
+                  {item.text || 'Documento PDF'}
+                </div>
+                <iframe
+                  src={item.src}
+                  title={item.text || 'PDF'}
+                  style={{
+                    width: '100%',
+                    flex: 1,
+                    border: 'none',
+                    pointerEvents: isSelected ? 'none' : 'auto',
+                  }}
+                />
+              </div>
+            ) : item.type === 'image' && item.src ? (
               <img
                 src={item.src}
                 alt="Item"

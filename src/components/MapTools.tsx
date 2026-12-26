@@ -7,7 +7,7 @@ interface Props {
   trash: TrashEntry[];
   onRestore: (entry: TrashEntry) => void;
   onEmpty: () => void;
-  onImport: (title: string, content: string) => void;
+  onImport: (title: string, content: string, pdfDataUrl?: string) => void;
 }
 
 export function MapTools({ trash, onRestore, onEmpty, onImport }: Props) {
@@ -33,11 +33,22 @@ export function MapTools({ trash, onRestore, onEmpty, onImport }: Props) {
       )}
       <button type="button" className="apple-pill-btn" onClick={() => { setOpen(!open); setConfirming(false); }}>Lixeira ({trash.length})</button>
       <label className="apple-pill-btn">
-        Importar .md/.txt
-        <input type="file" accept=".md,.txt" hidden onChange={async (e) => {
+        Importar .md/.txt/.pdf
+        <input type="file" accept=".md,.txt,.pdf,application/pdf" hidden onChange={async (e) => {
           const file = e.target.files?.[0];
           e.target.value = '';
-          if (file) onImport(file.name.replace(/\.(md|txt)$/i, ''), await file.text());
+          if (!file) return;
+          if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
+            const reader = new FileReader();
+            reader.onload = () => {
+              if (typeof reader.result === 'string') {
+                onImport(file.name.replace(/\.pdf$/i, ''), '', reader.result);
+              }
+            };
+            reader.readAsDataURL(file);
+          } else {
+            onImport(file.name.replace(/\.(md|txt)$/i, ''), await file.text());
+          }
         }} />
       </label>
     </div>
