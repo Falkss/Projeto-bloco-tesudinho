@@ -58,6 +58,19 @@ export function App() {
     setSaveFailed(!noteStorage.saveAll(notes));
   }, [notes]);
 
+  // Carrega notas do Supabase ao iniciar (se configurado)
+  useEffect(() => {
+    let active = true;
+    noteStorage.fetchFromSupabase().then((remoteNotes) => {
+      if (active && remoteNotes) {
+        setNotes(remoteNotes);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
@@ -117,10 +130,14 @@ export function App() {
 
       // Só conecta se a nota de destino existir
       const parentId = selectedId ?? 'index';
-      setNotes((prev) => [
-        ...prev,
-        { ...newNote, links: prev.some((n) => n.id === parentId) ? [parentId] : [] },
-      ]);
+      setNotes((prev) => {
+        const finalNote = {
+          ...newNote,
+          links: prev.some((n) => n.id === parentId) ? [parentId] : [],
+        };
+        void noteStorage.upsertToSupabase(finalNote);
+        return [...prev, finalNote];
+      });
       setSelectedId(id);
     },
     [activeFilter, selectedId]
@@ -128,6 +145,7 @@ export function App() {
 
   const handleUpdateNote = useCallback((updated: NoteNode) => {
     setNotes((prev) => prev.map((n) => (n.id === updated.id ? updated : n)));
+    void noteStorage.upsertToSupabase(updated);
   }, []);
 
   const handleDeleteNote = useCallback((id: string) => {
@@ -140,6 +158,7 @@ export function App() {
         }))
     );
     setSelectedId((current) => (current === id ? null : current));
+    void noteStorage.deleteFromSupabase(id);
   }, []);
 
   const handleToggleLink = useCallback((sourceId: string, targetId: string) => {
@@ -172,7 +191,14 @@ export function App() {
   }, []);
 
   const handleUpdatePosition = useCallback((id: string, x: number, y: number) => {
-    setNotes((prev) => prev.map((n) => (n.id === id ? { ...n, x, y } : n)));
+    setNotes((prev) =>
+      prev.map((n) => {
+        if (n.id !== id) return n;
+        const updated = { ...n, x, y };
+        void noteStorage.upsertToSupabase(updated);
+        return updated;
+      })
+    );
   }, []);
 
   return (
