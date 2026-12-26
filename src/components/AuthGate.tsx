@@ -4,7 +4,8 @@ import { noteStorage } from '../services/storage';
 import { supabase } from '../services/supabase';
 
 // O Supabase exige e-mail: o nome de usuário vira um e-mail interno
-const toEmail = (name: string) => `${name.trim().toLowerCase()}@bloco-de-notas.app`;
+const toEmail = (name: string) =>
+  `${name.trim().toLowerCase().replace(/[^a-z0-9._-]/g, '')}@gmail.com`;
 
 export function AuthGate({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
