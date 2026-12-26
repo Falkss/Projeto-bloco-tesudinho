@@ -7,11 +7,13 @@ import {
 } from 'lucide-react';
 import { ConstellationCanvas } from './components/ConstellationCanvas';
 import { FullScreenEditor } from './components/editor/FullScreenEditor';
+import { SettingsModal } from './components/SettingsModal';
 import { SidebarRail } from './components/SidebarRail';
 import { SpotlightModal } from './components/SpotlightModal';
 import { CONSTELLATION_LIST } from './data/seedNotes';
 import { MapTools, type TrashEntry } from './components/MapTools';
 import { noteStorage } from './services/storage';
+import { supabase } from './services/supabase';
 import type { ConstellationId, NoteNode } from './types/note';
 
 const THEME_KEY = 'bloco_de_notas_theme';
@@ -29,6 +31,7 @@ export function App() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [activeFilter, setActiveFilter] = useState<ConstellationId | 'all'>('all');
   const [spotlightOpen, setSpotlightOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [sidebarExpanded, setSidebarExpanded] = useState(false);
   const [zoomLevel, setZoomLevel] = useState(1);
   const [zoomTrigger, setZoomTrigger] = useState<{ delta: number; seq: number } | null>(
@@ -283,6 +286,11 @@ export function App() {
         onSelectNote={setSelectedId}
         onCreateNote={() => createNote('Novo arquivo')}
         onOpenSearch={() => setSpotlightOpen(true)}
+        onOpenSettings={() => setSettingsOpen(true)}
+        onSignOut={async () => {
+          if (supabase) await supabase.auth.signOut();
+          window.location.reload();
+        }}
         onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
       />
 
@@ -528,6 +536,20 @@ export function App() {
         onClose={() => setSpotlightOpen(false)}
         onSelectNote={setSelectedId}
         onCreateNote={(title) => createNote(title)}
+      />
+
+      {/* Settings Modal */}
+      <SettingsModal
+        isOpen={settingsOpen}
+        theme={theme}
+        notes={notes}
+        onClose={() => setSettingsOpen(false)}
+        onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+        onResetNotes={() => {
+          const fresh = noteStorage.resetToSeed();
+          setNotes(fresh);
+          setSelectedId(null);
+        }}
       />
     </div>
   );
