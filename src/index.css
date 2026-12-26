@@ -29,7 +29,7 @@
   --font-mono: 'SF Mono', 'JetBrains Mono', ui-monospace, monospace;
 }
 
-[data-theme='light'] {
+html[data-theme='light'] {
   color-scheme: light;
   --shell-bg: #ececef;
   --surface-bg: #ffffff;

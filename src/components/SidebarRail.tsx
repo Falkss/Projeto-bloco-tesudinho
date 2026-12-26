@@ -88,28 +88,18 @@ export const SidebarRail: React.FC<SidebarRailProps> = ({
             onClick={() => onSelectNote(null)}
             title="Ir para o mapa inicial"
           >
-            {/* Minimalist Apple/Spline-style Concentric Ring Emblem */}
-            <div
+            <img
+              src="/logo.png"
+              alt="Logo"
               style={{
                 width: 28,
                 height: 28,
-                borderRadius: '50%',
-                background: 'var(--primary-btn-bg)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
+                borderRadius: 8,
+                objectFit: 'cover',
+                filter: theme === 'light' ? 'invert(1)' : 'none',
                 flexShrink: 0,
               }}
-            >
-              <div
-                style={{
-                  width: 10,
-                  height: 10,
-                  borderRadius: '50%',
-                  background: 'var(--primary-btn-text)',
-                }}
-              />
-            </div>
+            />
 
             {expanded && (
               <span
